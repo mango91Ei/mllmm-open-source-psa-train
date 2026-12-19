@@ -1,0 +1,31 @@
+# s21.yaml — S21 配置（N2 定向增强：<化星>坐守 裸名补四化标签）
+stage:
+  name: s21
+  tag: s21_ca
+  init_adapter: "{work_root}/out/adapter/s20_ca"
+  out_dir: "{work_root}/out/adapter/s21_ca"
+  ckpt_dir: "{work_root}/logs/s21_ca_ckpt"
+  stop_flag: "{work_root}/logs/s21_stop.flag"
+  train_log: "{work_root}/logs/s21_ca_train.log"
+
+data:
+  train_file: "{work_root}/data/jsonl/train/s21_train.jsonl"
+  eval_file: "{work_root}/data/jsonl/eval/s19_eval.jsonl"
+  build:
+    stage: s21
+    source: "{work_root}/data/jsonl/train/s20_train.jsonl"
+    dst_dir: "{work_root}/data/s21"
+    dst: "{work_root}/data/jsonl/train/s21_train.jsonl"
+    report: "{work_root}/logs/s21_build_report.json"
+
+training:
+  lr: 1.5e-05
+  epochs: 1
+  max_len: 3840
+
+early_check:
+  src: "{work_root}/data/jsonl/eval/s19_eval.jsonl"
+  out: "{work_root}/logs/s21_earlycheck_final.json"
+
+eval:
+  report: "{work_root}/logs/s21_eval_report.json"

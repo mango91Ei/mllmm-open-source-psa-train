@@ -1,0 +1,79 @@
+{
+  "version": "s16.1",
+  "_note": "s16 定时训练编排配置。所有路径相对 root；环境变量 PSA_S16_<KEY> 可覆盖同名顶层键（JSON 字符串）。",
+  "root": ".",
+  "python": "python",
+  "ollama": "ollama",
+
+  "tags": {
+    "current": "wh-ai-psa:latest",
+    "s15_backup": "wh-ai-psa-s15:latest",
+    "s16_verify": "wh-ai-psa-s16-verify"
+  },
+  "modelfiles": {
+    "s15": "Modelfile.wh-ai-psa.s15",
+    "s16": "Modelfile.wh-ai-psa.s16"
+  },
+
+  "paths": {
+    "fetch_script": "scripts/s16_fetch_data.py",
+    "build_script": "scripts/build_s16_train.py",
+    "train_script": "scripts/train_s14.py",
+    "check_script": "scripts/early_check_s14.py",
+    "fetch_source": "data/jsonl/train/s15_train.jsonl",
+    "fetch_out": "logs/deepseek_expand_s16f.jsonl",
+    "train_data": "data/jsonl/train/s16_train.jsonl",
+    "fallback_data": "data/jsonl/train/s15_train.jsonl",
+    "eval_set": "data/jsonl/eval/s16_eval.jsonl",
+    "state": "logs/s16_pipeline_state.json",
+    "lock": "logs/s16_pipeline.lock",
+    "stop_flag": "logs/s16_stop.flag",
+    "log": "logs/s16_pipeline.log",
+    "audit": "logs/s16_pipeline_audit.jsonl"
+  },
+
+  "fetch": {
+    "n": 0,
+    "round": "s16f",
+    "require_idle": true,
+    "idle_start_hour": 18,
+    "timeout_sec": 9000,
+    "retry": 2
+  },
+  "build": {
+    "timeout_sec": 900
+  },
+  "train": {
+    "max_len": 3840,
+    "epochs": 2,
+    "lr": 5e-5,
+    "dropout": 0.1,
+    "upweight_sihua": 2,
+    "save_steps": 2,
+    "save_total_limit": 120,
+    "poll_sec": 20,
+    "timeout_sec": 36000,
+    "plans": {
+      "A": {"tag": "s16_ca", "mode": "continue", "init_adapter": "out/adapter/s15_ca"},
+      "B": {"tag": "s16_ca_b", "mode": "fresh", "init_adapter": ""}
+    }
+  },
+  "validate": {
+    "n": 30,
+    "timeout_sec": 7200
+  },
+
+  "safety": {
+    "require_confirm": true,
+    "require_allow_cutover": true,
+    "require_backup_tag": true,
+    "allow_cutover_default": false
+  },
+
+  "switch_rules": {
+    "fetch_fail_action": "switch_to_B_with_fallback_data",
+    "train_a_fail_action": "switch_to_B",
+    "train_b_fail_action": "stop_and_report",
+    "hard_redline_fail_action": "switch_to_B"
+  }
+}

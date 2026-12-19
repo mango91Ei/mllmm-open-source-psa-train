@@ -1,0 +1,52 @@
+# =============================================================================
+# base.yaml — 公共配置（所有阶段共享：路径、默认超参、公共评估口径）
+# 由 configs/<stage>.yaml 覆盖合并；占位符 {work_root} 自动展开。
+# =============================================================================
+schema: s15          # s15 = 方位可落地松绑版（当前线上口径）；core/s12 = 历史基线
+
+# 工作根默认=仓库根目录（data/ logs/ out/ 都在这里）；也可改绝对路径，或用环境变量 PSA_WORK_ROOT 覆盖
+paths:
+  work_root: "."
+  base_model: "{work_root}/out/merged_s07_fact"
+  data_root: "{work_root}/data"
+  out_root: "{work_root}/out"
+  log_root: "{work_root}/logs"
+  tmp_root: "{work_root}/tmp"
+  python_exe: "python"
+
+# 默认训练超参（与 S19-S22 成功配置一致；各阶段可在 stage 配置里覆盖）
+training:
+  mode: continue                 # continue=从 init_adapter 续训；fresh=新建 LoRA
+  epochs: 1
+  lr: 1.5e-05
+  max_len: 3840
+  dropout: 0.10
+  rank: 16                       # 仅 fresh 模式生效
+  alpha: 32                      # 仅 fresh 模式生效
+  resume_from_latest: true       # false 等价 --no-resume
+  upweight_sihua: 1              # 1=不采样（默认）；>1 为四化引用样本上采样
+  score_balance: 3               # 分数稀有度采样倍数
+  score_balance_mode: nonmode    # nonmode | rare
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16
+  logging_steps: 5
+  save_steps: 2                  # 每 2 步一个完整检查点（随时暂停可续）
+  save_total_limit: 160
+  seed: 42
+  optim: adamw_torch
+  max_grad_norm: 0.3
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.03
+  bf16: true
+  gradient_checkpointing: true
+  max_steps: -1                  # -1 = 由 epochs 自动
+  chunk_ce: 512                  # 分块交叉熵（省 3~4GB 显存；0=标准路径）
+  lean_attn: true                # 分块注意力（sm_120 上 SDPA 无 efficient 内核）
+  attn_chunk: 512
+  attn_ckpt: true
+
+early_check:
+  n: 80
+  seed: 20261211
+  max_new_tokens: 3456
+  timeout_note: "单条约 95-105s；80条约 2h10m"

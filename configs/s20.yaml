@@ -1,0 +1,31 @@
+# s20.yaml — S20 配置（数据根治：去套句/去复述）
+stage:
+  name: s20
+  tag: s20_ca
+  init_adapter: "{work_root}/out/adapter/s19_ca"
+  out_dir: "{work_root}/out/adapter/s20_ca"
+  ckpt_dir: "{work_root}/logs/s20_ca_ckpt"
+  stop_flag: "{work_root}/logs/s20_stop.flag"
+  train_log: "{work_root}/logs/s20_ca_train.log"
+
+data:
+  train_file: "{work_root}/data/jsonl/train/s20_train.jsonl"
+  eval_file: "{work_root}/data/jsonl/eval/s19_eval.jsonl"
+  build:
+    stage: s20
+    source: "{work_root}/data/jsonl/train/s19_train.jsonl"
+    dst_dir: "{work_root}/data/s20"
+    dst: "{work_root}/data/jsonl/train/s20_train.jsonl"
+    report: "{work_root}/logs/s20_build_report.json"
+
+training:
+  lr: 2.0e-05
+  epochs: 1
+  max_len: 3840
+
+early_check:
+  src: "{work_root}/data/jsonl/eval/s19_eval.jsonl"
+  out: "{work_root}/logs/s20_earlycheck_final.json"
+
+eval:
+  report: "{work_root}/logs/s20_eval_report.json"

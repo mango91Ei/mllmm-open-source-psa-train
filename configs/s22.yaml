@@ -1,0 +1,56 @@
+# =============================================================================
+# s22.yaml — S22 当前阶段配置（在 base.yaml 基础上覆盖）
+# 主题：命格总览注入权威四化总述句（治"化星落闲宫整段不提"）；门禁改盘级 N2
+# =============================================================================
+stage:
+  name: s22
+  tag: s22_ca
+  init_adapter: "{work_root}/out/adapter/s21_ca"      # D1 默认；改 s20_ca 可规避 S21 轻微退化
+  out_dir: "{work_root}/out/adapter/s22_ca"
+  ckpt_dir: "{work_root}/logs/s22_ca_ckpt"
+  stop_flag: "{work_root}/logs/s22_stop.flag"
+  train_log: "{work_root}/logs/s22_ca_train.log"
+  control_log: "{work_root}/logs/s22_control.log"
+  pause_log: "{work_root}/logs/s22_pause.log"
+  pause_state: "{work_root}/logs/s22_pause_state.json"
+
+data:
+  train_file: "{work_root}/data/jsonl/train/s22_train.jsonl"
+  eval_file: "{work_root}/data/jsonl/eval/s19_eval.jsonl"
+  build:                                # data build 用：从 S21 数据生成 S22 数据
+    stage: s22
+    source: "{work_root}/data/jsonl/train/s21_train.jsonl"
+    dst_dir: "{work_root}/data/s22"
+    dst: "{work_root}/data/jsonl/train/s22_train.jsonl"
+    report: "{work_root}/logs/s22_build_report.json"
+
+training:
+  lr: 1.5e-05
+  epochs: 1
+  max_len: 3840
+  dropout: 0.10
+  upweight_sihua: 1
+  score_balance: 3
+
+early_check:
+  src: "{work_root}/data/jsonl/eval/s19_eval.jsonl"
+  out: "{work_root}/logs/s22_earlycheck_final.json"
+
+eval:
+  report: "{work_root}/logs/s22_eval_report.json"
+  compare:
+    S19: "{work_root}/logs/s19_earlycheck_final.json"
+    S20: "{work_root}/logs/s20_earlycheck_final.json"
+    S21: "{work_root}/logs/s21_earlycheck_final.json"
+  gate:
+    plate_n2_min: 95.0      # 盘级四化全覆盖（满分100，需 ≥76/80 盘）
+    n10_min: 97.0
+    n8_min: 95.0
+
+export:
+  merged_dir: "{work_root}/out/merged_s22_ca_truefp16"
+  gguf_f16: "{work_root}/out/wh-ai-psa-s22-F16.gguf"
+  gguf_q8: "{work_root}/out/wh-ai-psa-s22-Q8_0.gguf"
+  modelfile: "{work_root}/Modelfile.wh-ai-psa.s22"
+  ollama_tag: "wh-ai-psa:s22"
+  rollback_tag: "wh-ai-psa:s21-rollback"

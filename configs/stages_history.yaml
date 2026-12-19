@@ -1,0 +1,177 @@
+# =============================================================================
+# stages_history.yaml — 从第一次训练(S05)到当前(S22)的时间线与关键参数
+# 仅作档案/参考，由 `python -m psa_ml_dl stages` 打印；不参与运行时。
+# 说明：早期 s05-s13 的完整数据构建依赖 DeepSeek 改写日志等外部中间产物，
+#       已归档保留在 data/sXX/ 快照；本工程可复现的是 s20→s21→s22 数据链路。
+# =============================================================================
+stages:
+  - name: s05
+    date: "2026-11-30"
+    goal: "阶段C 严格 JSON 出参格式微调：两段式文本→16 字段紧凑 JSON"
+    data: "data/jsonl/train/base_train.jsonl"
+    adapter: "out/adapter/s05_jsonout"
+    init: "merged_s03b"
+    lr: "1e-4"
+    epochs: 2
+    max_len: 2560
+    notes: "QLoRA；eval_strategy=no 避免 OOM；train_loss 0.334"
+  - name: s06
+    date: "2026-12-01"
+    goal: "子午流注重训：六段结构（C1 确定性重组）"
+    data: "data/jsonl/train/ziwu_train.jsonl"
+    adapter: "out/adapter/s06_ziwu"
+    init: "s05_jsonout"
+    lr: "1e-4"
+    epochs: 2
+    max_len: 2560
+    notes: "build_ziwu_train.py；六段 = 命格总览/事业/婚姻/财运/健康/大运"
+  - name: s07
+    date: "2026-12-02"
+    goal: "事实前置注入：四化落宫/空宫借宫预计算显式写进 input（唯一数据源）"
+    data: "data/s07"
+    adapter: "out/adapter/s07_fact"
+    init: "s06_ziwu"
+    lr: "1e-4"
+    epochs: 2
+    max_len: 3456
+    notes: "build_s07_train.py；生成 merged_s07_fact（S15+ 统一基座）"
+  - name: s08
+    date: "2026-12-04"
+    goal: "深度增强（depth）"
+    data: "data/convergence*"
+    adapter: "out/adapter/s08_depth"
+    init: "s07_fact"
+    lr: "-"
+    epochs: "-"
+    max_len: 3456
+    notes: "guard_s08_train.py / promote_s08_to_ollama.py"
+  - name: s10
+    date: "2026-12-04"
+    goal: "C3 数据（三字段/多字段）深度训练"
+    data: "data/jsonl/train/c3_train.jsonl"
+    adapter: "out/adapter/s10_c3"
+    init: "s08_depth"
+    lr: "-"
+    epochs: "-"
+    max_len: "-"
+    notes: "教训：max_len<样本导致截断，5/5 输出跑偏 → 后续加 K1 前置校验"
+  - name: s11
+    date: "2026-12-05"
+    goal: "C3 二轮（4bit merge 舍入误差教训 → 改 GPU fp16 真合并）"
+    data: "data/jsonl/train/c3_train.jsonl"
+    adapter: "out/adapter/s11_c3"
+    init: "s10_c3"
+    lr: "-"
+    epochs: "-"
+    max_len: "-"
+    notes: "merge_gpu_fp16.py"
+  - name: s12
+    date: "2026-12-08"
+    goal: "三字段入口（是否解析路由：模型内化排盘）"
+    data: "data/jsonl/train/s12_train.jsonl"
+    adapter: "out/adapter/s12_ca"
+    init: "merged_s07_fact"
+    lr: "-"
+    epochs: "-"
+    max_len: "-"
+    notes: "build_s12_three_field.py（3120 条 train/val/test 按年份切分）"
+  - name: s13
+    date: "2026-12-10"
+    goal: "数据修复：方位扩样、分数校准、四化补齐、事实校验"
+    data: "data/jsonl/train/s13_train.jsonl"
+    adapter: "out/adapter/s13_clean"
+    init: "s12_ca"
+    lr: "-"
+    epochs: "-"
+    max_len: "-"
+    notes: "build_s13_fix.py；出现'骨架/套句'问题 → 引出 S15 去模板路线"
+  - name: s14
+    date: "2026-12-14"
+    goal: "s12 基线 + dropout 0.10 打底实验（引入 train_s14.py 双模式/K1 校验）"
+    data: "data/jsonl/train/s13_train.jsonl"
+    adapter: "out/adapter/s14_ca"
+    init: "out/adapter/s12_ca"
+    lr: "5e-05"
+    epochs: 1
+    max_len: 3712
+    notes: "train_s14.py；早验 early_check_s14.py"
+  - name: s15
+    date: "2026-12-14"
+    goal: "方位松绑（schema s15）+ DeepSeek 改写去模板；G1-G5 五道门禁"
+    data: "data/jsonl/train/s15_train.jsonl"
+    adapter: "out/adapter/s15_ca"
+    init: "out/adapter/s12_ca"
+    lr: "3e-05"
+    epochs: 1
+    max_len: 3840
+    notes: "build_s15_train.py；json_schema_s15.py 成为此后统一 prompt；train_loss 0.119"
+  - name: s16
+    date: "2026-12-15"
+    goal: "G1-G9 九道门禁（分数分化/固定方位/流注锚定/段末禁词）"
+    data: "data/jsonl/train/s16_train.jsonl"
+    adapter: "out/adapter/s16_ca"
+    init: "out/adapter/s15_ca"
+    lr: "5e-05"
+    epochs: 2
+    max_len: 3840
+    notes: "build_s16_train.py；868 条；Lora rank16/alpha32/dropout0.10"
+  - name: s17
+    date: "2026-12-15"
+    goal: "G1-G12 十二道门禁（四化落宫完整/化科段级覆盖/万能句禁令）"
+    data: "data/jsonl/train/s17_train.jsonl"
+    adapter: "out/adapter/s17_ca"
+    init: "out/adapter/s16_ca"
+    lr: "5e-05"
+    epochs: 1
+    max_len: 3840
+    notes: "build_s17_train.py；631 条；train_loss 0.110"
+  - name: s18
+    date: "2026-12-15"
+    goal: "分数稀有度采样(score_balance) + 随时暂停/续训（PauseResumeCallback）"
+    data: "data/jsonl/train/s17_train.jsonl"
+    adapter: "out/adapter/s18_ca"
+    init: "out/adapter/s16_ca"
+    lr: "5e-05"
+    epochs: 1
+    max_len: 3840
+    notes: "train_s18.py；分块 CE + lean_attn（省 3~4GB）；train_loss 0.032；early_check_s18/metrics_s18"
+  - name: s19
+    date: "2026-12-16"
+    goal: "S19 数据修复（时辰经络回填/化科入核心四段/四化落宫补全）+ 上线 latest"
+    data: "data/jsonl/train/s19_train.jsonl"
+    adapter: "out/adapter/s19_ca"
+    init: "out/adapter/s18_ca"
+    lr: "3e-05"
+    epochs: 1
+    max_len: 3840
+    notes: "build_s19_fix/build_s19_train；80 条评估集；A/B 36/36；train_loss 0.138；线上 latest=S19"
+  - name: s20
+    date: "2026-12-17"
+    goal: "数据根治：去套句(2029→0) + 去复述(2041→0)"
+    data: "data/jsonl/train/s20_train.jsonl"
+    adapter: "out/adapter/s20_ca"
+    init: "out/adapter/s19_ca"
+    lr: "2e-05"
+    epochs: 1
+    max_len: 3840
+    notes: "build_s20_train.py；refine_prose + diversify_liuzhu；train_loss 0.134；套句/复述清零"
+  - name: s21
+    date: "2026-12-18"
+    goal: "N2 定向增强：<化星>坐守 裸名补四化标签（138 处）"
+    data: "data/jsonl/train/s21_train.jsonl"
+    adapter: "out/adapter/s21_ca"
+    init: "out/adapter/s20_ca"
+    lr: "1.5e-05"
+    epochs: 1
+    max_len: 3840
+    notes: "build_s21_train.py；盘级N2 87.5%→86.25%（未达95%，门禁假阳性被揭露）；train_loss 0.123"
+  - name: s22
+    date: "2026-12-18"
+    goal: "N2 根因修复：命格总览注入权威四化总述句（治'化星落闲宫整段不提'）"
+    data: "data/jsonl/train/s22_train.jsonl"
+    adapter: "out/adapter/s22_ca"
+    init: "out/adapter/s21_ca"
+    lr: "1.5e-05"
+    epochs: 1
+    max_len: 3840
+    notes: "build_s22_train.py；盘级N2 门禁>=95（76/80）；结果：盘级N2 100%（80/80）、N10 98.75%、N8 98.75%，早验 80/80 PASS；GGUF 已导出（latest 仍为 S19，待切换）"

@@ -1,0 +1,60 @@
+{
+  "version": "s17.1",
+  "_note": "s17 训练编排配置（方案 A 推荐路线：修口径→二次约束修订数据→续训 s16_ca）。支持随时暂停/继续。",
+  "root": ".",
+  "python": "python",
+  "ollama": "ollama",
+  "paths": {
+    "fetch_script": "scripts/s17_fetch_data.py",
+    "build_script": "scripts/build_s17_train.py",
+    "train_script": "scripts/train_s14.py",
+    "check_script": "scripts/early_check_s17.py",
+    "fetch_source": "data/jsonl/enhance/s17_rewrite_src.jsonl",
+    "fetch_out": "logs/deepseek_expand_s17f.jsonl",
+    "train_data": "data/jsonl/train/s17_train.jsonl",
+    "eval_set": "data/jsonl/eval/s16_eval.jsonl",
+    "state": "logs/s17_pipeline_state.json",
+    "lock": "logs/s17_pipeline.lock",
+    "stop_flag": "logs/s17_stop.flag",
+    "log": "logs/s17_pipeline.log",
+    "audit": "logs/s17_pipeline_audit.jsonl"
+  },
+  "fetch": {
+    "n": 0,
+    "round": "s17f",
+    "require_idle": false,
+    "idle_start_hour": 18,
+    "timeout_sec": 21600,
+    "poll_sec": 10
+  },
+  "build": {
+    "timeout_sec": 900,
+    "min_pass": 500,
+    "_note": "抽检 s17f 修订通过率约 69%（9/13），868 条预计入库 ~600；门槛设 500 防空跑，低于则停等人工"
+  },
+  "train": {
+    "max_len": 3840,
+    "epochs": 1,
+    "_epochs_note": "先 1 epoch 验收（约 6 小时）；验收不达标再 --epochs 2 续训",
+    "lr": 5e-05,
+    "dropout": 0.1,
+    "upweight_sihua": 3,
+    "save_steps": 2,
+    "save_total_limit": 160,
+    "poll_sec": 15,
+    "timeout_sec": 43200,
+    "plan": {
+      "tag": "s17_ca",
+      "mode": "continue",
+      "init_adapter": "out/adapter/s16_ca"
+    }
+  },
+  "validate": {
+    "n": 36,
+    "timeout_sec": 7200
+  },
+  "safety": {
+    "require_confirm": true,
+    "allow_cutover_default": false
+  }
+}

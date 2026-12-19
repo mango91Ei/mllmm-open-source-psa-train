@@ -1,0 +1,19 @@
+# psa-ml-dl 训练依赖
+# 参考环境：Python 3.13.14 · torch 2.11.0+cu128 · CUDA 12.8 · RTX 5060 8GB
+# 如需其他 CUDA 版本，先按 PyTorch 官网安装对应 torch，再安装其余依赖。
+# 国内镜像：pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+
+# 训练主栈
+torch>=2.5              # 建议 2.11.0+cu128
+transformers==4.57.6    # 模型与分词器加载、4bit 量化加载
+trl==0.29.1             # SFTTrainer / SFTConfig
+peft==0.22.0            # LoRA / PeftModel
+bitsandbytes==0.50.2    # 4bit/8bit 量化后端
+datasets==5.0.1         # jsonl 训练集加载
+accelerate==1.16.0      # 设备调度与混合精度
+safetensors>=0.4        # adapter 权重格式（adapter_model.safetensors）
+PyYAML>=6.0             # 读取 configs/*.yaml（pip 名 PyYAML，import 名 yaml）
+
+# 导出 GGUF / 量化阶段（可选，非训练依赖；需本机 llama.cpp 工具链）
+#   convert_hf_to_gguf.py  -> 环境变量 PSA_GGUF_CONVERT
+#   llama-quantize         -> 环境变量 PSA_GGUF_QUANT

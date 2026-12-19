@@ -1,0 +1,36 @@
+# Python 环境与缓存
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDE / 工具私有
+.idea/
+.vscode/
+.DS_Store
+
+# 运行产物（数据 / 日志 / 模型权重 / 导出，均不入库）
+# 注意：带 / 前缀只忽略仓库根下的目录，避免误伤 psa_ml_dl/data/、psa_ml_dl/export/ 源码包
+/data/
+/logs/
+/out/
+/tmp/
+/cache/
+/export/
+/workspace/
+*.log
+*.gguf
+*.safetensors
+*.bin
+*.pkl
+*.pt
+*.ckpt
